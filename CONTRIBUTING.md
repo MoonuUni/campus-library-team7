@@ -51,8 +51,9 @@ Branch from the latest `main` and name it `type/short-name`, for example `feat/r
 3. Open a pull request to `main`. The title follows the commit message format.
 4. Fill in the template. Add screenshots for any UI change.
 5. Push fixes to the same branch when changes are requested.
-6. The maintainer approves and merges with **Squash and merge**, then the branch is deleted.
+6. CI runs the same checks on GitHub. The pull request is ready for review when CI is green.
+7. The maintainer approves and merges with **Squash and merge**, then the branch is deleted.
 
-Keep each pull request to one feature. Before changing `lib/models/`, `database.rules.json` or the SQLite tables, tell the team: other work depends on them.
+Keep each pull request to one feature. Stay within your own area; if you need to change someone else's files, ask them first. Before changing `lib/models/`, `database.rules.json` or the SQLite tables, tell the team: other work depends on them.
 
 Never commit service account keys (`*-adminsdk-*.json`), signing keys or access tokens.
