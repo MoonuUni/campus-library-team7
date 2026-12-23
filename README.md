@@ -24,8 +24,8 @@ Cấu hình Firebase trong app không phải mật khẩu, dữ liệu được 
 ### Thành viên
 
 ```powershell
-git clone https://github.com/MoonuUni/campus-library.git
-cd campus-library
+git clone https://github.com/MoonuUni/campus-library-team7.git
+cd campus-library-team7
 git config core.hooksPath .githooks
 flutter pub get
 flutter run
