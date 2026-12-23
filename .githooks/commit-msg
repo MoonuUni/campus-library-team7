@@ -1,0 +1,28 @@
+#!/bin/sh
+# Rejects commit messages that break the rules in CONTRIBUTING.md.
+# Enable once per clone: git config core.hooksPath .githooks
+
+subject=$(head -n 1 "$1" | tr -d '\r')
+
+# Git writes these itself.
+case "$subject" in
+  "Merge "* | "Revert "* | "fixup! "* | "squash! "*) exit 0 ;;
+esac
+
+fail() {
+  echo "Commit rejected: $1" >&2
+  echo "Expected: type(scope): short description" >&2
+  echo "Example:  feat(borrowing): add hold cancellation" >&2
+  exit 1
+}
+
+# In the C locale every accented letter is a non-ASCII byte.
+if printf '%s' "$subject" | LC_ALL=C grep -q '[^ -~]'; then
+  fail "write the message in English, without accented letters."
+fi
+if ! printf '%s' "$subject" | LC_ALL=C grep -Eq '^(feat|fix|refactor|style|test|docs|chore)(\([a-z0-9-]+\))?: [a-z].*[^.]$'; then
+  fail "wrong format."
+fi
+if [ "${#subject}" -gt 72 ]; then
+  fail "the first line is longer than 72 characters."
+fi
