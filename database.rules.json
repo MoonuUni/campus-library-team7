@@ -1,0 +1,55 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists() && ((!data.exists() && newData.child('role').val() === 'User' && newData.child('status').val() === 'Active') || (data.exists() && newData.child('role').val() === data.child('role').val() && newData.child('status').val() === data.child('status').val()))",
+        ".validate": "newData.hasChildren(['fullName', 'email', 'role', 'status', 'createdAt'])"
+      }
+    },
+    "books": {
+      ".read": "auth != null",
+      "$bookId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'",
+        ".validate": "newData.hasChildren(['title', 'author', 'total', 'available'])",
+        "total": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "available": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('status').val() === 'Active' && data.exists() && ((newData.val() === data.val() - 1 && !root.child('reservations').child(auth.uid).child($bookId).exists() && newData.parent().parent().parent().child('reservations').child(auth.uid).child($bookId).exists()) || (newData.val() === data.val() + 1 && root.child('reservations').child(auth.uid).child($bookId).exists() && !newData.parent().parent().parent().child('reservations').child(auth.uid).child($bookId).exists()))",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= newData.parent().child('total').val()"
+        }
+      }
+    },
+    "reservations": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$bookId": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).child('status').val() === 'Active' && ((!data.exists() && newData.exists() && newData.parent().parent().parent().child('books').child($bookId).child('available').val() === root.child('books').child($bookId).child('available').val() - 1) || (data.exists() && !newData.exists() && newData.parent().parent().parent().child('books').child($bookId).child('available').val() === root.child('books').child($bookId).child('available').val() + 1))",
+          ".validate": "newData.hasChildren(['book', 'readerName', 'createdAt', 'expiresAt']) && newData.child('createdAt').isNumber() && newData.child('expiresAt').isNumber()"
+        }
+      }
+    },
+    "loans": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$loanId": {
+          ".validate": "newData.hasChildren(['bookId', 'book', 'borrowedAt', 'dueAt']) && newData.child('borrowedAt').isNumber() && newData.child('dueAt').isNumber()"
+        }
+      }
+    },
+    "suggestions": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'Admin'",
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('users').child(auth.uid).child('status').val() === 'Active'",
+        ".validate": "newData.hasChildren(['uid', 'title', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 200"
+      }
+    }
+  }
+}
